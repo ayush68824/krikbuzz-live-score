@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+web/dist/
+coverage/
+
+# Local secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Local databases and runtime data
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# OS / editor / logs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
