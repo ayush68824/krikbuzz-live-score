@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <rect width="1200" height="600" fill="#00008B"/>
+  <g transform="scale(0.5)">
+    <path fill="#fff" d="M0 0h600v300H0z"/>
+    <path fill="#C8102E" d="M0 0l600 300m0-300L0 300" stroke="#C8102E" stroke-width="60"/>
+    <path fill="none" stroke="#fff" stroke-width="100" d="M300 0v300M0 150h600"/>
+    <path fill="none" stroke="#C8102E" stroke-width="60" d="M300 0v300M0 150h600"/>
+    <path fill="none" stroke="#fff" stroke-width="55" d="M0 0l600 300m0-300L0 300"/>
+    <path fill="none" stroke="#C8102E" stroke-width="28" d="M0 0l600 300m0-300L0 300"/>
+  </g>
+  <path fill="#fff" d="M300 60l18 55h58l-47 34 18 56-47-35-47 35 18-56-47-34h58z"/>
+  <path fill="#fff" d="M900 105l17 52h55l-45 32 17 53-44-33-45 33 17-53-45-32h55z"/>
+  <path fill="#fff" d="M1040 285l14 42h44l-36 26 14 42-36-26-36 26 14-42-36-26h44z"/>
+  <path fill="#fff" d="M865 430l15 46h48l-39 28 15 46-39-29-39 29 15-46-39-28h48z"/>
+  <path fill="#fff" d="M680 285l12 36h38l-31 22 12 36-31-22-31 22 12-36-31-22h38z"/>
+  <path fill="#fff" d="M300 430l48 0 15-46 15 46h48l-39 28 15 46-39-29-39 29 15-46z"/>
+</svg>

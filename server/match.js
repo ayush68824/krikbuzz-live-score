@@ -16,8 +16,18 @@ import { broadcast, scoreboardPayload } from "./hub.js";
 
 const live = new Map();
 
+function notifyMatch(matchId, eventKey, title, body) {
+  const id = crypto.randomUUID();
+  const createdAt = Date.now();
+  const result = stmts.insertNotification.run(id, matchId, eventKey, title, body, createdAt);
+  if (result.changes) {
+    broadcast(matchId, { type: "notification", notification: { id, title, body, ts: createdAt } }).catch(() => {});
+  }
+}
+
 export function ensureDemoMatch() {
   let m = stmts.matchById.get("demo");
+  const created = !m;
   if (!m) {
     stmts.insertMatch.run(
       "demo",
@@ -34,6 +44,7 @@ export function ensureDemoMatch() {
     m = stmts.matchById.get("demo");
   }
   hydrate(m);
+  if (created) notifyMatch(m.id, `match-start:${m.session_id}`, "Demo match is live", "India vs Australia has started. Follow every delivery on Krikbuzz Live.");
   return m;
 }
 
@@ -255,6 +266,10 @@ export function bowlOne(matchId) {
     is_legal: d.is_legal,
   };
 
+  if (d.wicket_kind) {
+    notifyMatch(match.id, `wicket:${match.session_id}:${seq}`, "Wicket! A breakthrough", `${d.player_out || d.batsman} is out. Follow the live match for the next delivery.`);
+  }
+
   // advance in-memory state using the stored ball
   const after = stmts.inningsBalls.all(match.id, match.session_id, match.innings);
   ctx.st = rebuildInnings(st.battingXi, st.bowlingXi, after);
@@ -296,6 +311,7 @@ function endInnings(ctx) {
     ctx.match = updated;
     ctx.st = freshInnings(xiFor(updated.batting), xiFor(bowlingSide(updated, 2)));
     setImmediate(() => maybeSummary(updated, 1, sessionId));
+    notifyMatch(match.id, `innings-break:${sessionId}:1`, "Innings break", `${match.team_a} set a target of ${target} for ${match.team_b}.`);
     broadcast(match.id, { type: "innings_break", matchId: match.id, innings: 1, target }).catch(() => {});
     return;
   }
@@ -305,6 +321,7 @@ function endInnings(ctx) {
   ctx.match = next;
   ctx.st = freshInnings(INDIA, AUSTRALIA);
   setImmediate(() => maybeSummary(match, 2, sessionId));
+  notifyMatch(match.id, `match-cycle:${sessionId}`, "Demo match cycle completed", "The simulated match is restarting for another live demo.");
   broadcast(match.id, { type: "match_reset", matchId: match.id, sessionId: next.session_id }).catch(() => {});
 }
 

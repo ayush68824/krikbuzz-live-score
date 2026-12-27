@@ -81,6 +81,30 @@ CREATE TABLE IF NOT EXISTS chat (
 
 CREATE INDEX IF NOT EXISTS idx_chat_match ON chat (match_id, created_at);
 
+CREATE TABLE IF NOT EXISTS notifications (
+  id TEXT PRIMARY KEY,
+  match_id TEXT NOT NULL,
+  event_key TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS notification_reads (
+  notification_id TEXT NOT NULL REFERENCES notifications(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  read_at INTEGER NOT NULL,
+  PRIMARY KEY (notification_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE,
+  subscription_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS innings_summaries (
   match_id TEXT NOT NULL,
   session_id INTEGER NOT NULL,
@@ -167,6 +191,14 @@ export const stmts = {
      (match_id, session_id, innings, summary, highlights, created_at)
      VALUES (?, ?, ?, ?, ?, ?)`
   ),
+  insertNotification: db.prepare("INSERT OR IGNORE INTO notifications (id, match_id, event_key, title, body, created_at) VALUES (?, ?, ?, ?, ?, ?)"),
+  notificationsForUser: db.prepare(`SELECT n.*, CASE WHEN r.notification_id IS NULL THEN 0 ELSE 1 END AS is_read FROM notifications n LEFT JOIN notification_reads r ON r.notification_id = n.id AND r.user_id = ? WHERE n.match_id = ? ORDER BY n.created_at DESC LIMIT 40`),
+  markNotificationRead: db.prepare("INSERT OR IGNORE INTO notification_reads (notification_id, user_id, read_at) SELECT id, ?, ? FROM notifications WHERE id = ?"),
+  markAllNotificationsRead: db.prepare("INSERT OR IGNORE INTO notification_reads (notification_id, user_id, read_at) SELECT id, ?, ? FROM notifications WHERE match_id = ?"),
+  notificationById: db.prepare("SELECT id FROM notifications WHERE id = ?"),
+  upsertPushSubscription: db.prepare("INSERT INTO push_subscriptions (id, user_id, endpoint, subscription_json, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id, subscription_json=excluded.subscription_json"),
+  deletePushSubscription: db.prepare("DELETE FROM push_subscriptions WHERE user_id = ? AND endpoint = ?"),
+  pushSubscriptions: db.prepare("SELECT * FROM push_subscriptions WHERE user_id = ?"),
   summaries: db.prepare(
     "SELECT * FROM innings_summaries WHERE match_id = ? AND session_id = ? ORDER BY innings"
   ),

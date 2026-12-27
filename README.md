@@ -152,3 +152,15 @@ Deploy as a persistent Node service (Docker, Railway, Render or a VPS) with WebS
 The web client includes a responsive dark-cinematic match centre with a live score hero, simulated pitch visual, momentum trend, delivery feed, next-over prediction controls, leaderboard, fan arena and AI match analyst. The match centre uses the existing `/api` contract and `/ws` stream; match score, ball feed, predictions, leaderboard, chat and Ask the Match remain connected to the backend. The momentum graphic is a visual trend treatment, while the displayed run rate and 20-over projection are calculated from the current match score data. The demo match and its data are simulated, not official live cricket data.
 
 Run the UI locally with `npm run dev` (starts both API and Vite together). If the API is already running separately on port 8080, start only the frontend with `npx vite --config web/vite.config.js` to avoid `EADDRINUSE`.
+
+## Recent UX improvements
+
+- Team badges use dedicated India and Australia SVG flag assets rather than emoji approximations.
+- Match events (wickets, innings breaks and demo-cycle resets) are persisted as in-app notifications and delivered to connected clients over the match WebSocket.
+- Users can mark notifications individually or mark all as read. Browser notification permission can be enabled for foreground alerts while the app is open.
+- Ask the Match includes speech input where the browser supports the Web Speech API and spoken answers through SpeechSynthesis.
+- The service worker includes push-event display and notification-click handling. **Background Web Push delivery is not fully wired to a VAPID sender in this release**; it requires VAPID key configuration and a push delivery provider before it should be described as complete.
+
+## Notification behaviour and limitations
+
+In-app notifications are stored in SQLite and are shared match events. Read state is per user. Foreground browser alerts require notification permission and an active app session. Voice input depends on browser support and microphone permission; Chrome/Edge generally provide the most compatible Web Speech API implementation. Voice answers use the browser's local speech synthesis engine.

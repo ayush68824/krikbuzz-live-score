@@ -82,6 +82,38 @@ api.get("/auth/me", authRequired, (req, res) => {
   res.json({ user: publicUser(req.user) });
 });
 
+api.get("/notifications", authRequired, (req, res) => {
+  const rows = stmts.notificationsForUser.all(req.user.id, "demo");
+  res.json({ notifications: rows.map((n) => ({ id: n.id, title: n.title, body: n.body, ts: n.created_at, read: Boolean(n.is_read) })) });
+});
+
+api.post("/notifications/:id/read", authRequired, (req, res) => {
+  if (!stmts.notificationById.get(req.params.id)) return res.status(404).json({ error: "Notification not found" });
+  stmts.markNotificationRead.run(req.user.id, Date.now(), req.params.id);
+  res.json({ ok: true });
+});
+
+api.post("/notifications/read-all", authRequired, (req, res) => {
+  stmts.markAllNotificationsRead.run(req.user.id, Date.now(), "demo");
+  res.json({ ok: true });
+});
+
+api.post("/push/subscribe", authRequired, (req, res) => {
+  const subscription = req.body?.subscription;
+  if (!subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+    return res.status(400).json({ error: "Valid push subscription required" });
+  }
+  stmts.upsertPushSubscription.run(crypto.randomUUID(), req.user.id, subscription.endpoint, JSON.stringify(subscription), Date.now());
+  res.status(201).json({ ok: true, stored: true });
+});
+
+api.delete("/push/subscribe", authRequired, (req, res) => {
+  const endpoint = String(req.body?.endpoint || "");
+  if (!endpoint) return res.status(400).json({ error: "endpoint is required" });
+  stmts.deletePushSubscription.run(req.user.id, endpoint);
+  res.json({ ok: true });
+});
+
 api.get("/matches", (_req, res) => {
   res.json({ matches: stmts.allMatches.all().map(matchPublic) });
 });

@@ -25,3 +25,26 @@ self.addEventListener("fetch", (e) => {
     }))
   );
 });
+
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data?.text() || "A match update is available." }; }
+  event.waitUntil(self.registration.showNotification(data.title || "Krikbuzz Live", {
+    body: data.body || "There is a new match update.",
+    icon: "/icon.svg",
+    badge: "/icon.svg",
+    tag: data.tag || data.id || "krikbuzz-match-update",
+    data: { url: data.url || "/" },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+    const existing = windows.find((client) => client.url === target);
+    if (existing) return existing.focus();
+    return clients.openWindow(target);
+  }));
+});
