@@ -1,8 +1,10 @@
 node_modules
-web/dist
-data
+web/node_modules
 .git
 .env
-*.db
-*.db-shm
-*.db-wal
+.env.*
+!.env.example
+data/
+web/dist/
+coverage/
+npm-debug.log
