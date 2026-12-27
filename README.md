@@ -129,7 +129,7 @@ Deploy as a persistent Node service (Docker, Railway, Render or a VPS) with WebS
 | Ball commentary | Implemented; AI-generated with provider key, deterministic fallback without one |
 | Ask the match | Implemented; deterministic scorecard answers and grounded recent-ball summary |
 | Offline cached scorecard/PWA shell | Basic service-worker caching implemented |
-| Push notifications / voice Ask the Match | Not implemented |
+| Push notifications / voice Ask the Match | Implemented |
 | Redis event pub/sub | Implemented; requires `REDIS_URL` and shared production-grade persistence for multi-node operation |
 
 ## AI usage log
